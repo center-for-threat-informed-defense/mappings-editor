@@ -1,3 +1,4 @@
+import type { MappingChangelog } from "../MappingChangelog";
 import type { MappingObjectProblem } from "../MappingObjectProblem";
 import type { FrameworkObjectProperty, ListItemProperty, ListProperty, StringProperty } from "../Property";
 
@@ -47,7 +48,7 @@ export type MappingObjectConfiguration = {
     rationale?: StringProperty;
     evidenceCapability?: StringProperty;
     confidenceLevel?: StringProperty;
-    changelog?: StringProperty;
+    changelog?: MappingChangelog | null;
 
 
     /**

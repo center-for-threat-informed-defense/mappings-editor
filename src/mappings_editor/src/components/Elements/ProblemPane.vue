@@ -1,20 +1,20 @@
 <template>
-    <AccordionBox class="problem-pane-sidebar-element">
-        <AccordionPane name="Technique Changelog" :collapsed="true">
+    <AccordionBox :key="accordionLayout" class="problem-pane-sidebar-element">
+        <AccordionPane v-if="mappingStatus !== 'new'" name="Technique Changelog" :collapsed="true">
             <ScrollBox class="problem-scrollbox">
                 <p class="mapping-detail">
                     {{ currentMapping?.changelog.value || "No changelog available." }}
                 </p>
             </ScrollBox>
         </AccordionPane>
-        <AccordionPane name="Rationale" :collapsed="false">
+        <AccordionPane v-if="mappingStatus !== 'minor_change'" name="Rationale" :collapsed="false">
             <ScrollBox class="problem-scrollbox">
                 <p class="mapping-detail">
                     {{ currentMapping?.rationale.value || "No rationale available." }}
                 </p>
             </ScrollBox>
         </AccordionPane>
-        <AccordionPane name="Mitigations" :collapsed="true">
+        <AccordionPane v-if="showMitigationsAndEvidence" name="Mitigations" :collapsed="true">
             <ScrollBox class="problem-scrollbox">
                 <ul v-if="mappingMitigations.length" class="mitigation-list">
                     <li v-for="mitigation in mappingMitigations" :key="mitigation.key">
@@ -27,7 +27,7 @@
                 <p v-else class="mapping-detail">No mitigations available.</p>
             </ScrollBox>
         </AccordionPane>
-        <AccordionPane name="Capability Evidence" :collapsed="true">
+        <AccordionPane v-if="showMitigationsAndEvidence" name="Capability Evidence" :collapsed="true">
             <ScrollBox class="problem-scrollbox">
                 <p class="mapping-detail">
                     {{ currentMapping?.evidenceCapability.value || "No capability evidence available." }}
@@ -272,6 +272,25 @@ export default defineComponent({
         };
     },
     computed: {
+        mappingStatus() {
+            return this.currentMapping?.mappingStatus.exportValue;
+        },
+
+        accordionLayout(): string {
+            switch (this.mappingStatus) {
+                case "new":
+                case "major_change":
+                case "minor_change":
+                    return this.mappingStatus;
+                default:
+                    return "default";
+            }
+        },
+
+        showMitigationsAndEvidence(): boolean {
+            return this.mappingStatus !== "major_change" && this.mappingStatus !== "minor_change";
+        },
+
         changes(): MappingObjectProblem[] {
             const problems: MappingObjectProblem[] = [];
             const selected = Array.from(this.application.activeEditor.view.selected);

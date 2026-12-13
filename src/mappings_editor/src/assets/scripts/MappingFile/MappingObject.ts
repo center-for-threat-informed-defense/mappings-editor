@@ -3,6 +3,7 @@ import { type Property, StringProperty, ListItemProperty, ListProperty, ListItem
 import type { MappingFile } from "./MappingFile";
 import type { FrameworkObjectProperty } from "./Property/FrameworkObjectProperty/FrameworkObjectProperty";
 import type { MappingObjectConfiguration } from "./MappingFileConfiguration";
+import type { MappingChangelog } from "./MappingChangelog";
 import type { MappingObjectProblem } from "./MappingObjectProblem";
 
 export class MappingObject {
@@ -66,7 +67,7 @@ export class MappingObject {
     public readonly rationale: StringProperty;
     public readonly evidenceCapability: StringProperty;
     public readonly confidenceLevel: StringProperty;
-    public readonly changelog: StringProperty;
+    public changelog: MappingChangelog | null;
 
 
     /**
@@ -167,7 +168,7 @@ export class MappingObject {
         this.rationale = config.rationale ?? new StringProperty("Rationale");
         this.evidenceCapability = config.evidenceCapability ?? new StringProperty("Evidence Capability");
         this.confidenceLevel = config.confidenceLevel ?? new StringProperty("Confidence Level");
-        this.changelog = config.changelog ?? new StringProperty("Changelog");
+        this.changelog = config.changelog ?? null;
 
         this.scoreCategory = config.scoreCategory ?? new ListItemProperty(
             "Score Category", "id", "name",
@@ -256,7 +257,9 @@ export class MappingObject {
             rationale          : this.rationale.duplicate(),
             evidenceCapability : this.evidenceCapability.duplicate(),
             confidenceLevel    : this.confidenceLevel.duplicate(),
-            changelog          : this.changelog.duplicate(),
+            changelog          : Array.isArray(this.changelog)
+                ? this.changelog.map(change => ({ ...change }))
+                : this.changelog,
             capabilityGroup    : this.capabilityGroup.duplicate(),
             mappingType        : this.mappingType.duplicate(),
             mappingStatus      : this.mappingStatus.duplicate(),

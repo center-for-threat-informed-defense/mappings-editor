@@ -54,7 +54,8 @@ export class MappingFileSerializer {
         return this.objectsToCsv(
             objects.map(o => ({
                 ...this.compressObjectExport(o),
-                mitigations: JSON.stringify(o.mitigations ?? [])
+                mitigations: JSON.stringify(o.mitigations ?? []),
+                changelog: this.changelogToText(o.changelog)
             })), "\t"
         );
     }
@@ -187,9 +188,35 @@ export class MappingFileSerializer {
         // Format imports
         const imports = new Array(objects.length);
         for(let i = 0; i < objects.length; i++) {
-            imports[i] = this.processIncompleteMappingObjectImport(objects[i]);
+            imports[i] = this.processIncompleteMappingObjectImport({
+                ...objects[i],
+                changelog: this.parseChangelogCell(objects[i].changelog)
+            });
         }
         return imports;
+    }
+
+    protected changelogToText(changelog: MappingObjectExport["changelog"]): string | undefined {
+        return Array.isArray(changelog) ? JSON.stringify(changelog) : changelog ?? undefined;
+    }
+
+    /** Restores structured changes from a clipboard cell and preserves legacy text. */
+    protected parseChangelogCell(changelog: MappingObjectImport["changelog"]): MappingObjectImport["changelog"] {
+        if (typeof changelog !== "string" || !changelog.trimStart().startsWith("[")) {
+            return changelog;
+        }
+        try {
+            const changes = JSON.parse(changelog);
+            if (Array.isArray(changes) && changes.every(change =>
+                change && typeof change.field === "string" && typeof change.object_id === "string" &&
+                typeof change.before === "string" && typeof change.after === "string"
+            )) {
+                return changes;
+            }
+        } catch {
+            // A legacy text changelog can start with a bracket.
+        }
+        return changelog;
     }
 
     /** Reads a structured mitigation list or the JSON cell used by clipboard exports. */
@@ -299,7 +326,7 @@ export class MappingFileSerializer {
                 rationale           : obj.rationale,
                 evidence_capability : obj.evidence_capability,
                 confidence_level    : obj.confidence_level,
-                changelog           : obj.changelog,
+                changelog           : this.changelogToText(obj.changelog),
                 references          : obj.references,
                 author              : obj.author,
                 source_framework    : obj.source_framework,
@@ -653,7 +680,7 @@ type CompressedMappingObjectExport = {
     rationale?: string;
     evidence_capability?: string;
     confidence_level?: string;
-    changelog?: string;
+    changelog?: NonNullable<MappingObjectExport["changelog"]>;
     references           : string | string[];
     author?              : string;
     author_contact?      : string;

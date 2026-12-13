@@ -1,3 +1,4 @@
+import type { MappingChangelog } from "../../MappingFile/MappingChangelog";
 import type { Mitigation } from "../../MappingFile/Mitigation";
 
 export type MappingObjectExport = {
@@ -90,7 +91,7 @@ export type MappingObjectExport = {
     /**
      * The mapping object's changelog.
      */
-    changelog?: string | null;
+    changelog?: MappingChangelog | null;
 
 
     /**
