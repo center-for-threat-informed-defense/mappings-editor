@@ -1,7 +1,7 @@
 <script lang="ts">
 // Dependencies
 import { PointerTracker } from "@/assets/scripts/Utilities/PointerTracker";
-import { defineComponent, h, markRaw } from "vue";
+import { Comment, defineComponent, h, markRaw } from "vue";
 // Components
 import CollapseArrow from "@/components/Icons/CollapseArrow.vue";
 
@@ -38,6 +38,10 @@ export default defineComponent({
   },
 
   methods: {
+
+    getVisiblePaneSlots() {
+      return (this.$slots.default?.() ?? []).filter(slot => slot.type !== Comment);
+    },
 
     /**
      * Pane collapse behavior.
@@ -283,7 +287,7 @@ export default defineComponent({
       // Setup panes and heights
       let panes: AccordionPaneHeight[] = [];
       let units: number[] = [];
-      for(let slot of this.$slots.default()) {
+      for(let slot of this.getVisiblePaneSlots()) {
         units.push(slot.props?.units ?? 1);
         panes.push({
           minHeight: slot.props?.minHeight ?? 100,
@@ -323,7 +327,7 @@ export default defineComponent({
       if(!this.$slots.default) {
         return height;
       } else {
-        let totalPanes = this.$slots.default().length;
+        let totalPanes = this.getVisiblePaneSlots().length;
         return height - (totalPanes * this.collapseHeight);
       }
     },
@@ -351,7 +355,7 @@ export default defineComponent({
   render() {
     let children: any[] = [];
     if(this.$slots.default) {
-      let _slots = this.$slots.default();
+      let _slots = this.getVisiblePaneSlots();
       // Generate accordion boxes
       for(let i = 0; i < _slots.length; i++) {
         let slot = _slots[i];

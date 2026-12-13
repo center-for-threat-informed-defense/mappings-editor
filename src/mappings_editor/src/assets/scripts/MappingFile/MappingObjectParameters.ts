@@ -1,3 +1,4 @@
+import type { MappingChangelog } from "./MappingChangelog";
 import type { Mitigation } from "./Mitigation";
 
 export type MappingObjectParameters = {
@@ -76,7 +77,7 @@ export type MappingObjectParameters = {
     rationale?: string | null;
     evidenceCapability?: string | null;
     confidenceLevel?: string | null;
-    changelog?: string | null;
+    changelog?: MappingChangelog | null;
 
 
     /**

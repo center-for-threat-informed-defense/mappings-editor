@@ -550,7 +550,7 @@ export class MappingFileAuthority {
                 rationale           : obj.rationale.value,
                 evidence_capability : obj.evidenceCapability.value,
                 confidence_level    : obj.confidenceLevel.value,
-                changelog           : obj.changelog.value,
+                changelog           : obj.changelog,
                 capability_group    : obj.capabilityGroup.exportValue,
                 mapping_type        : obj.mappingType.exportValue,
                 mapping_status      : obj.mappingStatus.exportValue,

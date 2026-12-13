@@ -40,7 +40,8 @@ export class UniversalSchemaMappingFileSerializer extends MappingFileSerializer 
     public processCopy(objects: MappingObjectExport[]): string {
         return this.objectsToCsv(objects.map(o => ({
             ...this.toUniversalMappingObject(o),
-            mitigations: JSON.stringify(o.mitigations ?? [])
+            mitigations: JSON.stringify(o.mitigations ?? []),
+            changelog: this.changelogToText(o.changelog)
         })), "\t");
     }
 
@@ -184,12 +185,17 @@ export class UniversalSchemaMappingFileSerializer extends MappingFileSerializer 
             mapping_types          : meta.mapping_types,
             mapping_statuses: {
                 "version_changed"      : "Version Change Detected",
+                "minor_change"         : "Minor Changes",
+                "major_change"         : "Major Changes",
+                "deprecated"           : "Deprecated",
+                "new"                  : "New Mapping",
                 "in_progress"          : "In Progress",
                 "internal_review"      : "Internal Review",
                 "participant_review"   : "Participant Review",
                 "participant_reviewed" : "Participant Reviewed",
                 "final_draft"          : "Final Draft",
                 "complete"             : "Complete",
+                "rejected"             : "Rejected",
                 "non_mappable"         : "Non-Mappable"
             },
             score_categories: {
@@ -228,7 +234,10 @@ export class UniversalSchemaMappingFileSerializer extends MappingFileSerializer 
         // Process objects
         const imports = new Array<MappingObjectImport>(objects.length);
         for(let i = 0; i < objects.length; i++) {
-            imports[i] = this.toMappingObjectImport(objects[i]);
+            imports[i] = this.toMappingObjectImport({
+                ...objects[i],
+                changelog: this.parseChangelogCell(objects[i].changelog) ?? undefined
+            });
         }
         return imports;
     }
@@ -309,7 +318,7 @@ export class UniversalSchemaMappingFileSerializer extends MappingFileSerializer 
                 rationale                 : obj.rationale,
                 evidence_capability       : obj.evidence_capability,
                 confidence_level          : obj.confidence_level,
-                changelog                 : obj.changelog,
+                changelog                 : this.changelogToText(obj.changelog),
                 references                : obj.references,
                 author                    : obj.author,
                 mapping_framework         : obj.mapping_framework,
@@ -383,7 +392,7 @@ type UniversalSchemaMappingObject = {
     rationale?: string,
     evidence_capability?: string,
     confidence_level?: string,
-    changelog?: string,
+    changelog?: NonNullable<MappingObjectExport["changelog"]>,
     mapping_type                          : string | null,
     capability_group?                     : string,
     status?                               : string

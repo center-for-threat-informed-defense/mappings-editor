@@ -193,7 +193,7 @@ export class MappingFile {
         obj.rationale.value = options.rationale;
         obj.evidenceCapability.value = options.evidenceCapability;
         obj.confidenceLevel.value = options.confidenceLevel;
-        obj.changelog.value = options.changelog;
+        obj.changelog = options.changelog ?? null;
         for(const mitigation of options.mitigations ?? []) {
             obj.mitigations.insertListItem(obj.mitigations.createNewItem(mitigation));
         }
