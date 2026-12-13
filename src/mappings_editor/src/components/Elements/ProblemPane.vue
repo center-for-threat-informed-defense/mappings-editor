@@ -3,7 +3,7 @@
         <AccordionPane v-if="mappingStatus !== 'new'" name="Technique Changelog" :collapsed="true">
             <ScrollBox class="problem-scrollbox">
                 <p class="mapping-detail">
-                    {{ currentMapping?.changelog.value || "No changelog available." }}
+                    {{ (typeof currentMapping?.changelog === "string" && currentMapping.changelog) || "No changelog available." }}
                 </p>
             </ScrollBox>
         </AccordionPane>
